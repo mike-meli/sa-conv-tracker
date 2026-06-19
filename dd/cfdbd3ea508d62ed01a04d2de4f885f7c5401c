@@ -1,0 +1,19 @@
+README.md
+  s_311850caeb56de::t_f9d3b43fe81813 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "ddcfdbd3ea508d62ed01a04d2de4f885f7c5401c",
+  "prompts": {},
+  "sessions": {
+    "s_311850caeb56de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "703e7707-b627-4a71-ae0d-269361b70562",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "William Leonardo Ariza Chavarro <warizachavar@co000m9c9rqcvxt.ml.com>"
+    }
+  }
+}
