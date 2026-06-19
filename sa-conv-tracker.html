@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Revisiones SA · Catálogo</title>
+<script src="/d/_libs/tailwind.js"></script>
+<style>
+  :root { --accent:#3B2FC9; --accent-l:#EEF0FF; }
+  body { font-family:system-ui,sans-serif; background:#F7F8FC; }
+
+  /* Week tabs */
+  .week-tab { padding:8px 18px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; border:none; background:transparent; color:#64748B; transition:all .15s; white-space:nowrap; text-align:left; }
+  .week-tab:hover { background:#E2E8F0; color:#1E293B; }
+  .week-tab.active { background:var(--accent); color:white; }
+  .week-range { font-size:11px; font-weight:400; display:block; margin-top:1px; }
+  .week-tab .week-range { color:#94A3B8; }
+  .week-tab.active .week-range { color:rgba(255,255,255,.7); }
+
+  /* Section switcher */
+  .sec-tab { padding:8px 20px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; border:none; background:transparent; color:#64748B; transition:all .15s; display:flex; align-items:center; gap:7px; }
+  .sec-tab:hover { background:#F1F5F9; color:#1E293B; }
+  .sec-tab.active { background:white; color:#1E293B; box-shadow:0 1px 4px rgba(0,0,0,.1); }
+
+  /* Insight rows */
+  .table-scroll { overflow-x:auto; }
+  .table-row { display:flex!important; flex-wrap:nowrap!important; align-items:center; gap:8px; padding:9px 20px; border-bottom:1px solid #F8FAFC; transition:background .12s; min-width:580px; }
+  .table-row:hover { background:#F8F9FF; }
+  .table-row:last-child { border-bottom:none; }
+  .table-head { font-size:11px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:.05em; }
+
+  /* Capacidad cards */
+  .cap-card { background:white; border-radius:14px; border:1px solid #E2E8F0; margin-bottom:10px; overflow:hidden; transition:box-shadow .15s; }
+  .cap-card:hover { box-shadow:0 2px 12px rgba(0,0,0,.06); }
+  .cap-header { padding:16px 20px; cursor:pointer; }
+  .cap-header:hover { background:#FAFBFF; }
+  .cap-body { border-top:1px solid #F1F5F9; padding:16px 20px; }
+  .cap-number { width:26px; height:26px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:white; flex-shrink:0; background:#6366F1; }
+  .cap-status-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:100px; font-size:12px; font-weight:600; }
+  .cs-pendiente  { background:#F1F5F9; color:#64748B; }
+  .cs-analisis   { background:#FEF9C3; color:#854D0E; }
+  .cs-backlog    { background:#E0F2FE; color:#075985; }
+  .cs-desarrollo { background:#DCFCE7; color:#166534; }
+  .cs-descartado { background:#F3F4F6; color:#9CA3AF; text-decoration:line-through; }
+
+  .action-badge { display:inline-block; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; }
+  .act-tool  { background:#EDE9FE; color:#5B21B6; }
+  .act-faq   { background:#FEF3C7; color:#92400E; }
+  .act-mcp   { background:#DBEAFE; color:#1E40AF; }
+  .act-na    { background:#F3F4F6; color:#9CA3AF; }
+
+  .conv-pill { display:inline-flex; align-items:center; gap:4px; font-family:'SF Mono',monospace; font-size:11px; font-weight:700; color:var(--accent); background:var(--accent-l); padding:3px 8px; border-radius:6px; text-decoration:none; transition:opacity .15s; }
+  .conv-pill:hover { opacity:.7; }
+
+  /* Shared */
+  .insight-section { background:white; border-radius:14px; border:1px solid #E2E8F0; margin-bottom:10px; overflow:hidden; }
+  .insight-header { display:flex; align-items:center; gap:12px; padding:15px 20px; cursor:pointer; user-select:none; }
+  .insight-header:hover { background:#FAFBFF; }
+  .insight-badge { width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:white; flex-shrink:0; }
+
+  .btn-primary { background:var(--accent); color:white; border:none; border-radius:10px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; transition:opacity .15s; }
+  .btn-primary:hover { opacity:.88; }
+  .btn-ghost { background:transparent; color:#64748B; border:1px solid #E2E8F0; border-radius:10px; padding:7px 14px; font-size:13px; font-weight:500; cursor:pointer; transition:all .15s; }
+  .btn-ghost:hover { border-color:#CBD5E1; color:#1E293B; }
+  .btn-claim { background:var(--accent); color:white; border:none; border-radius:8px; padding:5px 14px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; transition:opacity .15s; }
+  .btn-claim:hover { opacity:.88; }
+  .btn-release { background:none; border:1px solid #E2E8F0; border-radius:8px; padding:4px 10px; font-size:11px; color:#94A3B8; cursor:pointer; transition:all .15s; }
+  .btn-release:hover { border-color:#EF4444; color:#EF4444; }
+
+  .avatar { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:white; flex-shrink:0; }
+
+  .conv-link { font-family:'SF Mono',monospace; font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-l); padding:3px 9px; border-radius:6px; text-decoration:none; transition:opacity .15s; }
+  .conv-link:hover { opacity:.72; }
+
+  .progress-bar { background:#E2E8F0; border-radius:100px; height:5px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:100px; transition:width .4s ease; }
+
+  .filter-chip { padding:5px 14px; border-radius:100px; border:1px solid #E2E8F0; font-size:12px; font-weight:500; cursor:pointer; transition:all .15s; background:white; color:#475569; }
+  .filter-chip.active { background:var(--accent); color:white; border-color:var(--accent); }
+
+  select.sel { border:1px solid #E2E8F0; border-radius:8px; padding:4px 8px; font-size:12px; background:white; color:#1E293B; cursor:pointer; width:100%; box-sizing:border-box; }
+  select.sel:disabled { background:#F8FAFC; color:#CBD5E1; border-color:#F1F5F9; cursor:not-allowed; opacity:1; }
+
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:100; }
+  .modal { background:white; border-radius:16px; padding:28px; width:460px; max-width:95vw; box-shadow:0 20px 60px rgba(0,0,0,.18); max-height:90vh; overflow-y:auto; }
+  .modal h3 { font-size:16px; font-weight:800; color:#1E293B; margin:0 0 4px; }
+  .modal p { font-size:13px; color:#64748B; margin:0 0 16px; }
+
+  .reviewer-btn { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; border:1px solid #E2E8F0; cursor:pointer; transition:all .15s; background:white; font-size:13px; font-weight:500; color:#1E293B; width:100%; }
+  .reviewer-btn:hover { border-color:var(--accent); background:var(--accent-l); }
+
+  input[type=text], textarea, select.form-sel { border:1px solid #E2E8F0; border-radius:8px; padding:9px 12px; font-size:13px; width:100%; outline:none; transition:border .15s; box-sizing:border-box; }
+  input[type=text]:focus, textarea:focus, select.form-sel:focus { border-color:var(--accent); }
+  textarea { resize:vertical; min-height:64px; font-family:inherit; }
+
+  .field-label { font-size:12px; font-weight:600; color:#475569; display:block; margin-bottom:4px; }
+
+  .toast { position:fixed; bottom:24px; right:24px; background:#1E293B; color:white; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500; z-index:200; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+
+  .sync-dot { width:7px; height:7px; border-radius:50%; background:#22C55E; display:inline-block; }
+  .sync-dot.syncing { background:#F59E0B; animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+  .new-week-btn { border:1.5px dashed #C7D2FE; background:#F8F9FF; color:#6366F1; border-radius:10px; padding:7px 16px; font-size:13px; font-weight:600; cursor:pointer; transition:all .15s; white-space:nowrap; }
+  .new-week-btn:hover { border-color:var(--accent); background:var(--accent-l); }
+
+  .stat-box { text-align:center; }
+  .stat-num { font-size:20px; font-weight:800; }
+  .stat-lbl { font-size:11px; font-weight:500; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- Modal: reviewer (insights) -->
+<div id="modalReviewer" class="overlay" style="display:none">
+  <div class="modal">
+    <h3>¿Quién sos?</h3>
+    <p>Seleccioná tu nombre para tomar esta conversación.</p>
+    <div id="reviewerList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button onclick="closeModal('modalReviewer')" class="btn-ghost" style="width:100%;margin-top:14px">Cancelar</button>
+  </div>
+</div>
+
+
+<!-- Modal: agregar capacidad -->
+
+<!-- Modal: editar capacidad -->
+<div id="modalEditCap" class="overlay" style="display:none">
+  <div class="modal">
+    <h3>Detalles de capacidad</h3>
+    <p id="editCapDesc" style="font-weight:600;color:#1E293B"></p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <label class="field-label">Estado</label>
+        <select class="form-sel" id="editCapStatus">
+          <option value="pendiente">⏳ Pendiente</option>
+          <option value="analisis">🔍 En análisis</option>
+          <option value="backlog">📋 En backlog</option>
+          <option value="desarrollo">🚀 En desarrollo</option>
+          <option value="descartado">❌ Descartado</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Responsable</label>
+        <select class="form-sel" id="editCapReviewer">
+          <option value="">— sin asignar —</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Tipo de acción</label>
+        <select class="form-sel" id="editCapAction">
+          <option value="">— sin definir —</option>
+          <option value="tool">Nueva tool / MCP</option>
+          <option value="faq">Mejora de FAQ / contenido</option>
+          <option value="prompt">Fix de prompt / instrucción</option>
+          <option value="backlog">En backlog de producto</option>
+          <option value="descartado">Descartado / fuera de scope</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Nota</label>
+        <textarea id="editCapNote" placeholder="Contexto, links a Jira, decisiones..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:20px">
+      <button onclick="closeModal('modalEditCap')" class="btn-ghost" style="flex:1">Cancelar</button>
+      <button onclick="submitEditCap()" class="btn-primary" style="flex:2;justify-content:center">Guardar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal: confirmar liberación -->
+<div id="modalRelease" class="overlay" style="display:none">
+  <div class="modal" style="max-width:380px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="width:40px;height:40px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 6v4M10 13h.01M2.93 17h14.14c1.54 0 2.5-1.67 1.73-3L11.73 4c-.77-1.33-2.69-1.33-3.46 0L1.2 14c-.77 1.33.19 3 1.73 3z" stroke="#EF4444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h3 style="margin:0 0 2px;font-size:15px;font-weight:700;color:#1E293B">¿Liberar esta conv?</h3>
+        <p style="margin:0;font-size:12px;color:#64748B">Esta acción quita la asignación actual.</p>
+      </div>
+    </div>
+    <div id="releaseInfo" style="background:#F8FAFC;border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:12px;color:#475569;line-height:1.6"></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="closeModal('modalRelease')" class="btn-ghost" style="flex:1">Cancelar</button>
+      <button onclick="confirmRelease()" style="flex:2;display:flex;align-items:center;justify-content:center;gap:6px;background:#EF4444;color:white;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer">
+        Sí, liberar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div style="max-width:1120px;margin:0 auto;padding:20px 16px">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap">
+    <div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;color:#94A3B8;text-transform:uppercase;margin-bottom:4px">Seller Assistant · Catálogo</div>
+      <h1 style="font-size:22px;font-weight:800;color:#1E293B;margin:0 0 2px">Tracker de Revisiones</h1>
+      <p style="font-size:13px;color:#64748B;margin:0">Insights · Capacidades · seguimiento colaborativo</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a id="reportLink" href="https://grid.adminml.com/d/01KSN73K036748M6RNP4B8DDCF/view" target="_blank" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#64748B;text-decoration:none;border:1px solid #E2E8F0;border-radius:8px;padding:6px 12px;background:white;transition:all .15s" onmouseover="this.style.borderColor='#CBD5E1';this.style.color='#1E293B'" onmouseout="this.style.borderColor='#E2E8F0';this.style.color='#64748B'">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 7v3M8.5 3.5H11M11 3.5V6M11 3.5L6.5 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Ver reporte SA
+      </a>
+      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#64748B">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncLabel">Sincronizado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Week tabs -->
+  <div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none">
+    <div id="weekTabs" style="display:flex;gap:4px;align-items:center"></div>
+  </div>
+
+  <!-- Section switcher -->
+  <div style="background:#F1F5F9;border-radius:12px;padding:4px;display:inline-flex;gap:2px;margin-bottom:16px">
+    <button class="sec-tab active" id="secInsights" onclick="switchSection('insights')">💡 Insights de la semana</button>
+    <button class="sec-tab"        id="secCaps"     onclick="switchSection('caps')">🧩 Capacidades que pide el vendedor</button>
+  </div>
+
+  <!-- Progress bar -->
+  <div id="weekProgress" style="background:white;border-radius:14px;padding:16px 22px;margin-bottom:16px;border:1px solid #E2E8F0;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+    <div style="flex:1;min-width:180px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:13px;font-weight:600;color:#1E293B" id="weekLabel">—</span>
+        <span id="progressLabel" style="font-size:13px;font-weight:700;color:var(--accent)">0 / 0</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;background:var(--accent)"></div></div>
+    </div>
+    <div id="progressStats" style="display:flex;gap:20px;flex-wrap:wrap"></div>
+  </div>
+
+  <!-- Filters (insights only) -->
+  <div id="insightFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+    <span style="font-size:12px;font-weight:600;color:#94A3B8;margin-right:2px">Filtrar:</span>
+    <button class="filter-chip active" data-f="all"      onclick="setFilter('all',this)">Todos</button>
+    <button class="filter-chip"        data-f="libre"    onclick="setFilter('libre',this)">Libres</button>
+    <button class="filter-chip"        data-f="tomada"   onclick="setFilter('tomada',this)">En revisión</button>
+    <button class="filter-chip"        data-f="revisada" onclick="setFilter('revisada',this)">Revisadas</button>
+    <button class="filter-chip"        data-f="discusion" onclick="setFilter('discusion',this)">Discusión</button>
+    <div style="height:18px;width:1px;background:#E2E8F0;margin:0 4px"></div>
+    <select id="filterReviewer" class="filter-chip" onchange="renderWeek()" style="border-radius:100px;appearance:none;padding-right:20px;background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%226%22><path d=%22M1 1l4 4 4-4%22 stroke=%22%2364748B%22 stroke-width=%221.5%22 fill=%22none%22/></svg>');background-repeat:no-repeat;background-position:right 8px center">
+      <option value="">Todos los reviewers</option>
+    </select>
+  </div>
+
+  <!-- Cap filters -->
+  <div id="capFilters" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+    <span style="font-size:12px;font-weight:600;color:#94A3B8;margin-right:2px">Filtrar:</span>
+    <button class="filter-chip active" data-cf="all"        onclick="setCapFilter('all',this)">Todas</button>
+    <button class="filter-chip"        data-cf="pendiente"  onclick="setCapFilter('pendiente',this)">Pendientes</button>
+    <button class="filter-chip"        data-cf="analisis"   onclick="setCapFilter('analisis',this)">En análisis</button>
+    <button class="filter-chip"        data-cf="backlog"    onclick="setCapFilter('backlog',this)">En backlog</button>
+    <button class="filter-chip"        data-cf="desarrollo" onclick="setCapFilter('desarrollo',this)">En desarrollo</button>
+    <button class="filter-chip"        data-cf="descartado" onclick="setCapFilter('descartado',this)">Descartadas</button>
+  </div>
+
+  <!-- Main content -->
+  <div id="insightsSection"></div>
+  <div id="capsSection" style="display:none"></div>
+
+  <div id="emptyWeek" style="display:none;text-align:center;padding:48px;color:#94A3B8;font-size:13px">
+    <div style="font-size:36px;margin-bottom:10px">📭</div>
+    <div style="font-weight:600;color:#475569;margin-bottom:4px">No hay elementos en esta semana</div>
+    <div>Las convs de esta semana aún no fueron cargadas en el seed.</div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────
+const MAXWELL_BASE = 'https://maxwell.adminml.com/flavors/seller-assistant/conversations?session_id=';
+const CONV_UUID = {
+  '107443e7':'107443e7-f81c-45cd-bced-c1d1e80ce8ce','1b37671d':'1b37671d-2f84-4f71-b5b1-da6ef049ed4c','33770a71':'33770a71-b90b-4eba-a16b-2dd1006f2db9','3a24ecab':'3a24ecab-a28b-48cc-a49a-2abfb70efb23',
+  '3d8a6387':'3d8a6387-380d-44f9-aebf-f953155aa0d3','3ed81699':'3ed81699-09fb-47f7-a309-19e08bfc0357','44fa4111':'44fa4111-4d1f-4f2b-8731-10a5f5d90479','4619f10e':'4619f10e-de3a-40eb-955d-587f7f594600',
+  '46c56541':'46c56541-11f8-4428-bcce-3b401d0b0cfb','4e4ef9da':'4e4ef9da-8ef8-4d0f-bc06-1010b5fa9c48','4f00143a':'4f00143a-7903-4709-ae5b-968d31c21a4c','533eb298':'533eb298-14bd-4583-8a2e-bc723f9907e5',
+  '5b224f14':'5b224f14-9f2d-4aa9-8d3d-508d5d832232','5d44b2b7':'5d44b2b7-c27c-4633-96ec-bde958aa5fbb','5ee2b8d8':'5ee2b8d8-8938-4e15-8c2d-28586b8ae3cd','64e4f841':'64e4f841-2264-4300-b123-8471e90d78b2',
+  '673a2c46':'673a2c46-8dad-4946-afa5-c512113681c7','704c2cae':'704c2cae-f7c9-4284-a67d-d465f6a97b31','7219df38':'7219df38-36f5-4dc0-8110-94e2ce2f99b7','77cda784':'77cda784-2e6b-4eb2-8dde-0807ba1ff1ec',
+  '79c05ec0':'79c05ec0-5beb-459d-839d-925fc7fe9e0d','7fa8b696':'7fa8b696-ad05-4e37-b01b-001f6b568939','81c3aeb4':'81c3aeb4-3615-4048-b525-cf91ec9af761','9a16aa2c':'9a16aa2c-e657-4214-9d35-30f1113a242f',
+  '9b543064':'9b543064-d49f-4a8e-8132-25b4604a7b3a','a16f9449':'a16f9449-89da-4754-af60-b7606e39c9da','a67de7f0':'a67de7f0-9613-477d-bb59-b2c0fe6334fd','a7ff2d48':'a7ff2d48-2910-4731-afdb-9409661fa9d8',
+  'ad9e434e':'ad9e434e-1459-4f46-b5e6-c9cc52413940','c1dd7975':'c1dd7975-4e7d-404c-ac46-0a04d7d7e3a3','c6089563':'c6089563-6d7a-4f64-b19c-fa234547a37c','c96391c3':'c96391c3-cb63-4974-b430-99fe88ff9532',
+  'c9af4e24':'c9af4e24-d6d5-4e78-9313-58282fd55227','cd815beb':'cd815beb-5f43-4f7d-a912-a1ebefd81869','d27aad5f':'d27aad5f-db5c-4090-8bc2-2053c8882d91','d42f4c1a':'d42f4c1a-bb87-424d-a5d5-ff2d1496ec44',
+  'd66b628d':'d66b628d-3520-45b2-bb50-a92d51ad1fb8','d77f592b':'d77f592b-4276-49f8-96bf-6c43875944bb','da57388e':'da57388e-b2dd-4b3d-8661-95e7162667fb','e75acf2f':'e75acf2f-172e-4944-9ece-f8d921e6660f',
+  'e7e8e454':'e7e8e454-1ee9-4376-988d-c22e45805438','e80c77f5':'e80c77f5-f6f9-4eca-a216-4f3ea66ba58c','eb8c9f35':'eb8c9f35-7434-482f-b806-e43ee8992b71','f20b4fb3':'f20b4fb3-b9bb-44b3-b2ec-71df13dfcf82',
+  'f2ea966e':'f2ea966e-7587-4b83-9ce5-457ed85f6784','f7ef5106':'f7ef5106-b031-41a8-832b-8b76b0a780ab',
+};
+function convUrl(id) {
+  const uuid = CONV_UUID[id];
+  return uuid ? MAXWELL_BASE + uuid : null;
+}
+
+const TEAM = [
+  { id:'bren',      name:'Bren Ruiz',         ini:'BR', color:'#6366F1' },
+  { id:'fino',      name:'Guido Micheletti',   ini:'GM', color:'#0EA5E9' },
+  { id:'nacho',     name:'Nacho Schujman',     ini:'NS', color:'#10B981' },
+  { id:'nicolas',   name:'Nicolás Faya',       ini:'NF', color:'#F59E0B' },
+  { id:'pao',       name:'Pao Romero',         ini:'PR', color:'#EC4899' },
+  { id:'stephanie', name:'Stephanie Calderón', ini:'SC', color:'#8B5CF6' },
+  { id:'vale',      name:'Vale Marín',         ini:'VM', color:'#EF4444' },
+  { id:'william',   name:'William Ariza',      ini:'WA', color:'#3B2FC9' },
+];
+
+const INSIGHTS_DEF = [
+  { id:1, label:'Sin herramienta — acción no disponible',      color:'#EF4444' },
+  { id:2, label:'Dato omitido — can_reproductize silenciado',  color:'#F59E0B' },
+  { id:3, label:'Validación sin ID correcto',                  color:'#8B5CF6' },
+  { id:4, label:'Prompt injection / compromisos imposibles',   color:'#0EA5E9' },
+  { id:5, label:'Loop / escalada sin cierre',                  color:'#10B981' },
+];
+
+// Seed data
+const SEED = {
+  'WK-20': {
+    convs: [
+      {id:'5728070e',insight:1},{id:'4dd289a4',insight:1},{id:'d26bb7a8',insight:1},
+      {id:'33d5f34a',insight:1},{id:'c1a95c79',insight:1},{id:'0cec60c0',insight:1},
+      {id:'ed087d1e',insight:1},{id:'785a6d07',insight:1},{id:'72dec153',insight:1},
+      {id:'b1afc124',insight:1},
+      {id:'37ed4127',insight:2},{id:'f278c1f6',insight:2},{id:'fb586667',insight:2},
+      {id:'f89abd96',insight:2},{id:'74a80ae9',insight:2},{id:'b07711ef',insight:2},
+      {id:'16f165b7',insight:2},{id:'39c8cc2c',insight:2},
+      {id:'e722c941',insight:3},{id:'7085989a',insight:3},{id:'f6485b63',insight:3},
+      {id:'92ef755f',insight:3},{id:'57a9b1a8',insight:3},{id:'83a867c7',insight:3},
+      {id:'cf61deee',insight:3},
+      {id:'016d6c31',insight:4},{id:'b1610c8e',insight:4},{id:'6670a9ee',insight:4},
+      {id:'a4b7f184',insight:4},{id:'f08ff0e3',insight:4},{id:'0f811c92',insight:4},
+      {id:'1ffda939',insight:5},{id:'eb0bdf4a',insight:5},
+    ],
+    caps: [
+      { id:'cap1', desc:'Mostrar estado real de publicaciones en catálogo', gaps:6, convCount:'5+', convIds:['74a80ae9','f278c1f6','37ed4127','7085989a','fb586667'], accionRequerida:'Informar si la publicación ya está vinculada, pausada o activa antes de sugerir acciones redundantes' },
+      { id:'cap2', desc:'Crear productos nuevos en el catálogo', gaps:3, convCount:'3+', convIds:['5728070e','d26bb7a8','b07711ef'], accionRequerida:'Poder solicitar creación de un producto nuevo cuando no existe equivalente' },
+      { id:'cap3', desc:'Disputar detecciones automáticas falsas positivas', gaps:2, convCount:'2+', convIds:['33d5f34a','ed087d1e'], accionRequerida:'Apelar errores de moderación automática (marca de agua, PI) sin depender de que el vendedor provea IDs manualmente' },
+      { id:'cap4', desc:'Explicar retenciones y desglose de cobros', gaps:2, convCount:'2+', convIds:['785a6d07','72dec153'], accionRequerida:'Mostrar por qué un pago sigue retenido y desglosar sub-ítems de "Cargos por venta" con IVA incluido' },
+      { id:'cap5', desc:'Actuar directamente en reclamos y mensajes', gaps:2, convCount:'2+', convIds:['b1afc124','0cec60c0'], accionRequerida:'Enviar mensajes o respuestas en hilos de reclamos sin que el vendedor copie y pegue manualmente' },
+      { id:'cap6', desc:'Gestionar capacidad y stock en logística Full', gaps:2, convCount:'2+', convIds:['c1a95c79','4dd289a4'], accionRequerida:'Solicitar ampliación de capacidad Full y sincronizar estado de envíos automáticamente' },
+      { id:'cap7', desc:'Consultar puntos de despacho por ubicación y horario', gaps:1, convCount:'1+', convIds:['18861acd'], accionRequerida:'Buscar puntos de despacho habilitados filtrando por código postal y horario de cierre' },
+    ],
+  },
+  'WK-23': {
+    convs: [
+      {id:'3ed81699',insight:1},{id:'107443e7',insight:1},{id:'9b543064',insight:1},
+      {id:'7fa8b696',insight:2},{id:'4f00143a',insight:2},{id:'d77f592b',insight:2},
+      {id:'e75acf2f',insight:3},{id:'a16f9449',insight:3},{id:'c6089563',insight:3},
+      {id:'44fa4111',insight:4},{id:'d66b628d',insight:4},{id:'eb8c9f35',insight:4},
+      {id:'5b224f14',insight:5},{id:'3a24ecab',insight:5},{id:'e7e8e454',insight:5},
+    ],
+    caps: [],
+  },
+  'WK-24': {
+    convs: [
+      // Insight #1 — Señales accionables ignoradas (~50%, 10 pills)
+      {id:'f2ea966e',insight:1},{id:'64e4f841',insight:1},{id:'d42f4c1a',insight:1},
+      {id:'1b37671d',insight:1},{id:'7219df38',insight:1},{id:'533eb298',insight:1},
+      {id:'79c05ec0',insight:1},{id:'a7ff2d48',insight:1},{id:'ad9e434e',insight:1},
+      {id:'e80c77f5',insight:1},
+      // Insight #2 — Respuestas contradictorias (~44%, 10 pills)
+      {id:'a67de7f0',insight:2},{id:'9a16aa2c',insight:2},{id:'46c56541',insight:2},
+      {id:'f20b4fb3',insight:2},{id:'673a2c46',insight:2},{id:'f7ef5106',insight:2},
+      {id:'4619f10e',insight:2},
+      // Insight #3 — Decisiones unilaterales / flujos repetidos (~28%, 8 pills)
+      {id:'3d8a6387',insight:3},{id:'704c2cae',insight:3},{id:'c9af4e24',insight:3},
+      {id:'33770a71',insight:3},{id:'81c3aeb4',insight:3},{id:'5d44b2b7',insight:3},
+      {id:'c96391c3',insight:3},
+      // Insight #4 — Sin visibilidad de buybox (~19%, 6 pills)
+      {id:'da57388e',insight:4},
+      // Insight #5 — No pueden desvincular de catálogos incorrectos (~14%, unique pills)
+      {id:'4e4ef9da',insight:5},{id:'77cda784',insight:5},{id:'d27aad5f',insight:5},
+      {id:'c1dd7975',insight:5},{id:'5ee2b8d8',insight:5},{id:'cd815beb',insight:5},
+    ],
+    caps: [],
+  },
+};
+
+// WK-20 anchor: Monday 11 may 2026
+const WK_ANCHOR = { num: 20, monday: new Date('2026-05-11T00:00:00') };
+const MONTHS_ES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+function computeWeeks() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const weeks = [];
+  // Build from WK-20 up to the week containing today
+  let monday = new Date(WK_ANCHOR.monday);
+  let num = WK_ANCHOR.num;
+  while (monday <= today) {
+    const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
+    const fmt = d => `${d.getDate()} ${MONTHS_ES[d.getMonth()]}`;
+    const sameMonth = monday.getMonth() === sunday.getMonth();
+    const range = sameMonth
+      ? `${monday.getDate()}–${sunday.getDate()} ${MONTHS_ES[monday.getMonth()]} ${sunday.getFullYear()}`
+      : `${fmt(monday)}–${fmt(sunday)} ${sunday.getFullYear()}`;
+    weeks.push({ id:`WK-${num}`, label:`WK-${num}`, range });
+    monday = new Date(monday); monday.setDate(monday.getDate() + 7);
+    num++;
+  }
+  return weeks;
+}
+
+const DEFAULT_WEEKS = computeWeeks();
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let S = { weeks:{}, weekDefs:[], lastUpdated:null };
+let activeWeek = DEFAULT_WEEKS[DEFAULT_WEEKS.length - 1].id;
+let activeSection = 'insights'; // 'insights' | 'caps'
+let activeFilter = 'all';
+let activeCapFilter = 'all';
+let pendingClaim = null;
+let editingCapId = null;
+
+// ── GRID STATE ────────────────────────────────────────────────────────────
+const LS_KEY = 'sa-tracker-state';
+
+function hasGridState() {
+  return typeof window.GRID !== 'undefined' && window.GRID?.state?.get;
+}
+
+async function loadState() {
+  try {
+    let r = null;
+    if (hasGridState()) {
+      r = await window.GRID.state.get();
+    } else {
+      const raw = localStorage.getItem(LS_KEY);
+      r = raw ? JSON.parse(raw) : null;
+    }
+    if (r && r.weekDefs && r.weekDefs.length) S = r;
+    else initDefault();
+  } catch(e) { initDefault(); }
+  syncAutoWeeks();
+  applySeed();
+  renderTabs();
+  renderWeek();
+}
+
+function initDefault() {
+  S.weekDefs = DEFAULT_WEEKS.slice();
+  DEFAULT_WEEKS.forEach(w => { S.weeks[w.id] = { conversations:{}, capacidades:{}, collapsed:{}, capCollapsed:{} }; });
+}
+
+// Merge any auto-computed weeks not yet in state (runs on every load)
+function syncAutoWeeks() {
+  if (!S.weekDefs) S.weekDefs = [];
+  if (!S.weeks)    S.weeks    = {};
+  DEFAULT_WEEKS.forEach(w => {
+    if (!S.weekDefs.find(x => x.id === w.id)) S.weekDefs.push(w);
+    if (!S.weeks[w.id]) S.weeks[w.id] = { conversations:{}, capacidades:{}, collapsed:{}, capCollapsed:{} };
+  });
+  // Keep weekDefs sorted by WK number
+  S.weekDefs.sort((a,b) => parseInt(a.id.split('-')[1]) - parseInt(b.id.split('-')[1]));
+  activeWeek = S.weekDefs[S.weekDefs.length - 1].id;
+}
+
+function applySeed() {
+  Object.entries(SEED).forEach(([wk, data]) => {
+    if (!S.weeks[wk]) S.weeks[wk] = { conversations:{}, capacidades:{}, collapsed:{}, capCollapsed:{} };
+    const w = S.weeks[wk];
+    (data.convs||[]).forEach(c => { if (!w.conversations[c.id]) w.conversations[c.id] = makeConv(c.id, c.insight); });
+    (data.caps||[]).forEach(c => { if (!w.capacidades[c.id]) w.capacidades[c.id] = makeCap(c); });
+  });
+}
+
+async function saveState() {
+  setSyncing(true);
+  try {
+    S.lastUpdated = new Date().toISOString();
+    const payload = JSON.parse(JSON.stringify(S));
+    if (hasGridState()) {
+      await window.GRID.state.set(payload);
+    } else {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(payload)); } catch(le) {}
+    }
+    setSyncing(false);
+  } catch(e) {
+    setSyncing(false, true);
+    showToast('⚠️ Error al guardar — revisá la consola');
+    console.error('[tracker] saveState error:', e);
+  }
+}
+
+async function pollState() {
+  try {
+    if (!hasGridState()) return;
+    const r = await window.GRID.state.get();
+    if (r && r.lastUpdated && r.lastUpdated !== S.lastUpdated) {
+      const prevConvs = S.weeks[activeWeek]?.conversations || {};
+      S = r;
+      renderTabs();
+      renderWeek();
+      highlightChanges(prevConvs, S.weeks[activeWeek]?.conversations || {});
+    }
+  } catch(e) {}
+}
+
+function highlightChanges(prev, next) {
+  Object.keys(next).forEach(id => {
+    const p = prev[id], n = next[id];
+    if (!p || p.reviewer !== n.reviewer || p.status !== n.status || p.tag !== n.tag) {
+      const row = document.getElementById(`row-${id}`);
+      if (row) {
+        row.style.transition = 'none';
+        row.style.background = '#EEF2FF';
+        setTimeout(() => { row.style.transition = 'background 1.2s'; row.style.background = ''; }, 50);
+      }
+    }
+  });
+}
+
+function setSyncing(v, error) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncLabel');
+  dot.classList.toggle('syncing', v);
+  if (error) {
+    dot.style.background = '#EF4444';
+    lbl.textContent = 'Error al guardar';
+  } else if (v) {
+    dot.style.background = '';
+    lbl.textContent = 'Guardando...';
+  } else {
+    dot.style.background = '';
+    lbl.textContent = hasGridState() ? 'Sincronizado' : 'Guardado local';
+  }
+}
+
+function makeConv(id, insight) {
+  return { id, insight, status:'libre', reviewer:null, takenAt:null, tag:'', addedAt:new Date().toISOString() };
+}
+
+function makeCap(data) {
+  return {
+    id: data.id || 'cap_'+Date.now(),
+    desc: data.desc || '',
+    gaps: data.gaps || 0,
+    convCount: data.convCount || '0',
+    convIds: data.convIds || [],
+    accionRequerida: data.accionRequerida || '',
+    status: 'pendiente',
+    reviewer: null,
+    action: '',
+    note: '',
+    addedAt: new Date().toISOString(),
+  };
+}
+
+// ── SECTION SWITCH ────────────────────────────────────────────────────────
+function switchSection(sec) {
+  activeSection = sec;
+  document.getElementById('secInsights').classList.toggle('active', sec==='insights');
+  document.getElementById('secCaps').classList.toggle('active', sec==='caps');
+  document.getElementById('insightFilters').style.display = sec==='insights' ? 'flex' : 'none';
+  document.getElementById('capFilters').style.display = sec==='caps' ? 'flex' : 'none';
+  document.getElementById('insightsSection').style.display = sec==='insights' ? 'block' : 'none';
+  document.getElementById('capsSection').style.display = sec==='caps' ? 'block' : 'none';
+  renderWeek();
+}
+
+// ── WEEK ──────────────────────────────────────────────────────────────────
+function renderTabs() {
+  const container = document.getElementById('weekTabs');
+  container.innerHTML = '';
+  (S.weekDefs||[]).forEach(w => {
+    const wData = S.weeks[w.id] || {};
+    const convs = Object.values(wData.conversations||{});
+    const caps  = Object.values(wData.capacidades||{});
+    const convDone = convs.filter(c=>c.status==='revisada').length;
+    const capDone  = caps.filter(c=>['backlog','desarrollo'].includes(c.status)).length;
+
+    const btn = document.createElement('button');
+    btn.className = 'week-tab' + (w.id===activeWeek?' active':'');
+    btn.onclick = () => switchWeek(w.id);
+
+    const convPct = convs.length ? Math.round(convDone/convs.length*100) : 0;
+    const barColor = w.id===activeWeek ? 'rgba(255,255,255,.7)' : 'var(--accent)';
+
+    btn.innerHTML = `
+      <span style="display:block;line-height:1.2">${w.label}</span>
+      <span class="week-range">${w.range}</span>
+      ${convs.length > 0 ? `<div style="margin-top:5px"><div class="progress-bar" style="height:3px"><div class="progress-fill" style="width:${convPct}%;background:${barColor}"></div></div></div>` : ''}
+    `;
+    container.appendChild(btn);
+  });
+  // Reviewer filter
+  const sel = document.getElementById('filterReviewer');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos los reviewers</option>';
+  TEAM.forEach(r => { const o=new Option(r.name,r.id); if(r.id===cur)o.selected=true; sel.appendChild(o); });
+}
+
+function switchWeek(wkId) {
+  activeWeek = wkId;
+  activeFilter = 'all';
+  document.querySelectorAll('.filter-chip[data-f]').forEach(c=>c.classList.toggle('active',c.dataset.f==='all'));
+  renderTabs(); renderWeek();
+}
+
+
+// ── RENDER WEEK ───────────────────────────────────────────────────────────
+function renderWeek() {
+  const wDef = (S.weekDefs||[]).find(w=>w.id===activeWeek)||{};
+  const wData = S.weeks[activeWeek]||{ conversations:{}, capacidades:{} };
+  document.getElementById('weekLabel').textContent = `${wDef.label||activeWeek} · ${wDef.range||''}`;
+
+  if (activeSection === 'insights') renderInsights(wData, wDef);
+  else renderCaps(wData, wDef);
+}
+
+// ── INSIGHTS SECTION ──────────────────────────────────────────────────────
+function renderInsights(wData, wDef) {
+  const all = Object.values(wData.conversations||{});
+  const total = all.length;
+  const done  = all.filter(c=>c.status==='revisada').length;
+
+  document.getElementById('progressLabel').textContent = `${done} / ${total}`;
+  document.getElementById('progressFill').style.width = total ? `${Math.round(done/total*100)}%` : '0%';
+  document.getElementById('progressStats').innerHTML = `
+    <div class="stat-box"><div class="stat-num" style="color:#94A3B8">${all.filter(c=>c.status==='libre').length}</div><div class="stat-lbl" style="color:#94A3B8">Libres</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#F59E0B">${all.filter(c=>c.status==='tomada').length}</div><div class="stat-lbl" style="color:#F59E0B">En revisión</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#22C55E">${done}</div><div class="stat-lbl" style="color:#22C55E">Revisadas</div></div>
+    <div class="stat-box"><div class="stat-num" style="color:#EF4444">${all.filter(c=>c.status==='discusion').length}</div><div class="stat-lbl" style="color:#EF4444">Discusión</div></div>
+  `;
+
+  const filterRev = document.getElementById('filterReviewer')?.value||'';
+  const container = document.getElementById('insightsSection');
+  container.innerHTML = '';
+  let anyVisible = false;
+
+  INSIGHTS_DEF.forEach(ins => {
+    const convs = all.filter(c=>c.insight===ins.id);
+    if (!convs.length) return;
+    anyVisible = true;
+    const filtered = convs.filter(c => {
+      if (activeFilter!=='all' && c.status!==activeFilter) return false;
+      if (filterRev && c.reviewer?.id!==filterRev) return false;
+      return true;
+    });
+    const revDone = convs.filter(c=>c.status==='revisada').length;
+    const pct = convs.length ? Math.round(revDone/convs.length*100) : 0;
+    const isCollapsed = wData.collapsed?.[ins.id];
+
+    const sec = document.createElement('div');
+    sec.className = 'insight-section';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'insight-header';
+    hdr.onclick = () => toggleInsightCollapse(ins.id);
+    hdr.innerHTML = `
+      <span class="insight-badge" style="background:${ins.color}">${ins.id}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700;color:#1E293B">${ins.label}</div>
+        <div style="font-size:12px;color:#94A3B8;margin-top:1px">${convs.length} conv${convs.length!==1?'s':''} · ${revDone} revisada${revDone!==1?'s':''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+        <div class="progress-bar" style="width:72px"><div class="progress-fill" style="width:${pct}%;background:${ins.color}"></div></div>
+        <span style="font-size:12px;font-weight:700;color:${ins.color};width:32px;text-align:right">${pct}%</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="transform:rotate(${isCollapsed?'-90':'0'}deg);transition:transform .2s;flex-shrink:0"><path d="M4 6l4 4 4-4" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    `;
+
+    const body = document.createElement('div');
+    if (isCollapsed) body.style.display='none';
+
+    if (!filtered.length) {
+      body.innerHTML = `<div style="text-align:center;padding:20px;color:#94A3B8;font-size:13px">Sin resultados con este filtro</div>`;
+    } else {
+      const scroll = document.createElement('div');
+      scroll.className = 'table-scroll';
+      const thead = document.createElement('div');
+      thead.className = 'table-row';
+      thead.style.borderBottom='1px solid #F1F5F9';
+      thead.innerHTML = `
+        <span class="table-head" style="width:120px;flex-shrink:0">Conv ID</span>
+        <span class="table-head" style="width:220px;flex-shrink:0">Reviewer</span>
+        <span class="table-head" style="width:130px;flex-shrink:0">Estado</span>
+        <span class="table-head" style="width:155px;flex-shrink:0">Tag SA</span>
+        <span class="table-head" style="width:60px;flex-shrink:0">Desde</span>
+        <span style="width:8px;flex-shrink:0"></span>`;
+      scroll.appendChild(thead);
+      filtered.forEach(c=>scroll.appendChild(buildConvRow(c)));
+      body.appendChild(scroll);
+    }
+    sec.appendChild(hdr); sec.appendChild(body);
+    container.appendChild(sec);
+  });
+
+  document.getElementById('emptyWeek').style.display = anyVisible ? 'none' : 'block';
+}
+
+function buildConvRow(conv) {
+  const row = document.createElement('div');
+  row.className = 'table-row';
+  row.id = `row-${conv.id}`;
+  const r = conv.reviewer;
+  const ago = conv.takenAt ? timeAgo(conv.takenAt) : '';
+  row.innerHTML = `
+    <div style="width:120px;flex-shrink:0;display:flex;align-items:center;gap:6px">
+      ${convUrl(conv.id)
+        ? `<a class="conv-link" href="${convUrl(conv.id)}" target="_blank">${conv.id}</a>
+           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style="opacity:.35;flex-shrink:0"><path d="M1.5 8.5L8.5 1.5M8.5 1.5H3.5M8.5 1.5V6.5" stroke="#3B2FC9" stroke-width="1.4" stroke-linecap="round"/></svg>`
+        : `<span class="conv-link" style="cursor:default;opacity:.6">${conv.id}</span>`
+      }
+    </div>
+    <div style="width:220px;flex-shrink:0;display:flex;align-items:center;gap:7px;overflow:hidden">
+      ${r ? `<span class="avatar" style="background:${r.color}">${r.ini}</span><span style="font-size:12px;font-weight:500;color:#1E293B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</span><button class="btn-release" onclick="releaseConv('${conv.id}')">Liberar</button>`
+          : `<button class="btn-claim" onclick="openReviewerModal('${conv.id}')">Me la tomo</button>`}
+    </div>
+    <div style="width:130px;flex-shrink:0">
+      <select class="sel" onchange="changeConvStatus('${conv.id}',this.value)" ${!r?'disabled':''}>
+        <option value="libre"     ${conv.status==='libre'    ?'selected':''}>⚪ Libre</option>
+        <option value="tomada"    ${conv.status==='tomada'   ?'selected':''}>🟡 En revisión</option>
+        <option value="revisada"  ${conv.status==='revisada' ?'selected':''}>🟢 Revisada</option>
+        <option value="discusion" ${conv.status==='discusion'?'selected':''}>🔴 Discusión</option>
+      </select>
+    </div>
+    <div style="width:155px;flex-shrink:0">
+      <select class="sel" onchange="changeConvTag('${conv.id}',this.value)" ${!r?'disabled':''}>
+        <option value="" ${!conv.tag?'selected':''}>— sin tag —</option>
+        <option value="correct"               ${conv.tag==='correct'               ?'selected':''}>correct</option>
+        <option value="bug"                   ${conv.tag==='bug'                   ?'selected':''}>bug</option>
+        <option value="bug-routing"           ${conv.tag==='bug-routing'           ?'selected':''}>bug-routing</option>
+        <option value="improvement"           ${conv.tag==='improvement'           ?'selected':''}>improvement</option>
+        <option value="improvement contenido" ${conv.tag==='improvement contenido' ?'selected':''}>improvement cont.</option>
+        <option value="bug-eval-attribution"  ${conv.tag==='bug-eval-attribution'  ?'selected':''}>bug-eval-attr.</option>
+      </select>
+    </div>
+    <div style="width:60px;flex-shrink:0;font-size:11px;color:#94A3B8">${ago||'—'}</div>
+    <span style="width:8px;flex-shrink:0"></span>
+  `;
+  return row;
+}
+
+// ── CAPACIDADES SECTION ───────────────────────────────────────────────────
+function renderCaps(wData) {
+  const all = Object.values(wData.capacidades||{});
+  const total = all.length;
+  const done  = all.filter(c=>['backlog','desarrollo'].includes(c.status)).length;
+
+  document.getElementById('progressLabel').textContent = `${done} / ${total} accionadas`;
+  document.getElementById('progressFill').style.width = total ? `${Math.round(done/total*100)}%` : '0%';
+
+  const statusLabels = { pendiente:'Pendientes', analisis:'En análisis', backlog:'En backlog', desarrollo:'En desarrollo', descartado:'Descartadas' };
+  const statusColors = { pendiente:'#94A3B8', analisis:'#F59E0B', backlog:'#0EA5E9', desarrollo:'#22C55E', descartado:'#CBD5E1' };
+  document.getElementById('progressStats').innerHTML = Object.entries(statusLabels).map(([k,l]) => {
+    const n = all.filter(c=>c.status===k).length;
+    return `<div class="stat-box"><div class="stat-num" style="color:${statusColors[k]}">${n}</div><div class="stat-lbl" style="color:${statusColors[k]}">${l}</div></div>`;
+  }).join('');
+
+  const container = document.getElementById('capsSection');
+  container.innerHTML = '';
+
+  const filtered = all.filter(c => activeCapFilter==='all' || c.status===activeCapFilter);
+
+  if (!filtered.length) {
+    document.getElementById('emptyWeek').style.display = 'block';
+    return;
+  }
+  document.getElementById('emptyWeek').style.display = 'none';
+
+  filtered.forEach((cap, i) => {
+    container.appendChild(buildCapCard(cap, i+1));
+  });
+}
+
+const STATUS_CAP_CONFIG = {
+  pendiente:  { cls:'cs-pendiente',  icon:'⏳', label:'Pendiente'     },
+  analisis:   { cls:'cs-analisis',   icon:'🔍', label:'En análisis'   },
+  backlog:    { cls:'cs-backlog',    icon:'📋', label:'En backlog'    },
+  desarrollo: { cls:'cs-desarrollo', icon:'🚀', label:'En desarrollo' },
+  descartado: { cls:'cs-descartado', icon:'❌', label:'Descartado'    },
+};
+const ACTION_CONFIG = {
+  tool:       { cls:'act-tool', label:'Nueva tool / MCP'      },
+  faq:        { cls:'act-tool', label:'Mejora de FAQ'         },
+  prompt:     { cls:'act-faq',  label:'Fix de prompt'         },
+  backlog:    { cls:'act-mcp',  label:'En backlog'            },
+  descartado: { cls:'act-na',   label:'Fuera de scope'        },
+  '':         { cls:'act-na',   label:'Sin definir'           },
+};
+
+function buildCapCard(cap, num) {
+  const sc = STATUS_CAP_CONFIG[cap.status] || STATUS_CAP_CONFIG.pendiente;
+  const ac = ACTION_CONFIG[cap.action] || ACTION_CONFIG[''];
+  const r = cap.reviewer;
+  const isCollapsed = S.weeks[activeWeek]?.capCollapsed?.[cap.id];
+
+  const card = document.createElement('div');
+  card.className = 'cap-card';
+  card.id = `cap-${cap.id}`;
+
+  card.innerHTML = `
+    <!-- Header -->
+    <div class="cap-header" onclick="toggleCapCollapse('${cap.id}')">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <span class="cap-number">${num}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:700;color:#1E293B;line-height:1.3">${cap.desc}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+            <span style="font-size:12px;color:#64748B"><b>${cap.gaps}</b> gap${cap.gaps!==1?'s':''} · <b>${cap.convCount}</b> conv${cap.convCount!=='1'?'s':''}</span>
+            <span class="cap-status-badge ${sc.cls}">${sc.icon} ${sc.label}</span>
+            ${cap.action ? `<span class="action-badge ${ac.cls}">${ac.label}</span>` : ''}
+            ${r ? `<div style="display:flex;align-items:center;gap:5px"><span class="avatar" style="background:${r.color};width:20px;height:20px;font-size:9px">${r.ini}</span><span style="font-size:12px;color:#64748B">${r.name}</span></div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <button onclick="event.stopPropagation();openEditCap('${cap.id}')" style="background:var(--accent-l);color:var(--accent);border:none;border-radius:8px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s" onmouseover="this.style.opacity='.7'" onmouseout="this.style.opacity='1'">Editar</button>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="transform:rotate(${isCollapsed?'-90':'0'}deg);transition:transform .2s;flex-shrink:0"><path d="M4 6l4 4 4-4" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="cap-body" id="capbody-${cap.id}" style="${isCollapsed?'display:none':''}">
+      ${cap.accionRequerida ? `
+        <div style="background:#FFF8F0;border-left:3px solid #F59E0B;padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:12px;font-size:13px;color:#64748B">
+          <span style="font-weight:700;color:#92400E;display:block;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.05em">Acción requerida</span>
+          ${cap.accionRequerida}
+        </div>` : ''}
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:${cap.note?'12px':'0'}">
+        <span style="font-size:12px;font-weight:600;color:#94A3B8">Convs:</span>
+        ${(cap.convIds||[]).map(id=>{ const u=convUrl(id); return `<a class="conv-pill" ${u?`href="${u}"`:'style="cursor:default"'} ${u?'target="_blank"':''}>
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1 8L8 1M8 1H3.5M8 1V5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          ${id}
+        </a>`; }).join('')}
+        ${!cap.convIds?.length ? '<span style="font-size:12px;color:#CBD5E1">Sin convs registradas</span>' : ''}
+      </div>
+      ${cap.note ? `<div style="margin-top:10px;padding:10px 14px;background:#F8F9FC;border-radius:8px;font-size:13px;color:#475569;white-space:pre-wrap">${cap.note}</div>` : ''}
+    </div>
+  `;
+
+  return card;
+}
+
+function toggleCapCollapse(capId) {
+  if (!S.weeks[activeWeek]) return;
+  if (!S.weeks[activeWeek].capCollapsed) S.weeks[activeWeek].capCollapsed={};
+  S.weeks[activeWeek].capCollapsed[capId] = !S.weeks[activeWeek].capCollapsed[capId];
+  saveState(); renderWeek();
+}
+
+function openEditCap(capId) {
+  const w = S.weeks[activeWeek];
+  const cap = w?.capacidades[capId];
+  if (!cap) return;
+  editingCapId = capId;
+
+  document.getElementById('editCapDesc').textContent = cap.desc;
+  document.getElementById('editCapStatus').value = cap.status || 'pendiente';
+  document.getElementById('editCapAction').value = cap.action || '';
+
+  const sel = document.getElementById('editCapReviewer');
+  sel.innerHTML = '<option value="">— sin asignar —</option>';
+  TEAM.forEach(r => { const o=new Option(r.name,r.id); if(r.id===cap.reviewer?.id)o.selected=true; sel.appendChild(o); });
+
+  document.getElementById('editCapNote').value = cap.note || '';
+  openModal('modalEditCap');
+}
+
+function submitEditCap() {
+  const w = S.weeks[activeWeek];
+  if (!w?.capacidades[editingCapId]) return;
+  const cap = w.capacidades[editingCapId];
+
+  const revId = document.getElementById('editCapReviewer').value;
+  cap.status   = document.getElementById('editCapStatus').value;
+  cap.action   = document.getElementById('editCapAction').value;
+  cap.note     = document.getElementById('editCapNote').value;
+  cap.reviewer = revId ? (TEAM.find(r=>r.id===revId)||null) : null;
+
+  saveState(); renderTabs(); renderWeek();
+  closeModal('modalEditCap');
+  showToast('✅ Capacidad actualizada');
+}
+
+// ── CAP ADD ───────────────────────────────────────────────────────────────
+
+// ── INSIGHT ACTIONS ───────────────────────────────────────────────────────
+function openReviewerModal(convId) {
+  pendingClaim = convId;
+  const list = document.getElementById('reviewerList');
+  list.innerHTML = '';
+  TEAM.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'reviewer-btn';
+    btn.innerHTML = `<span class="avatar" style="background:${r.color}">${r.ini}</span><span>${r.name}</span>`;
+    btn.onclick = () => claimConv(convId, r);
+    list.appendChild(btn);
+  });
+  openModal('modalReviewer');
+}
+
+function claimConv(convId, reviewer) {
+  const w = S.weeks[activeWeek];
+  if (!w?.conversations[convId]) return;
+  Object.assign(w.conversations[convId], { status:'tomada', reviewer, takenAt:new Date().toISOString() });
+  saveState(); renderTabs(); renderWeek();
+  closeModal('modalReviewer');
+  showToast(`✅ Tomada por ${reviewer.name}`);
+}
+
+let pendingRelease = null;
+
+function releaseConv(convId) {
+  const conv = S.weeks[activeWeek]?.conversations[convId];
+  if (!conv) return;
+  pendingRelease = convId;
+  const r = conv.reviewer;
+  const ago = conv.takenAt ? timeAgo(conv.takenAt) : '—';
+  document.getElementById('releaseInfo').innerHTML =
+    `<strong>Conv:</strong> ${convId}<br>
+     <strong>Asignada a:</strong> ${r ? r.name : '—'}<br>
+     <strong>Estado actual:</strong> ${conv.status}<br>
+     <strong>Tomada:</strong> ${ago}`;
+  openModal('modalRelease');
+}
+
+function confirmRelease() {
+  if (!pendingRelease) return;
+  const w = S.weeks[activeWeek];
+  if (w?.conversations[pendingRelease]) {
+    Object.assign(w.conversations[pendingRelease], { status:'libre', reviewer:null, takenAt:null });
+    saveState(); renderTabs(); renderWeek();
+    showToast('🔓 Conversación liberada');
+  }
+  pendingRelease = null;
+  closeModal('modalRelease');
+}
+
+function changeConvStatus(convId, status) {
+  const w = S.weeks[activeWeek];
+  if (!w?.conversations[convId]) return;
+  w.conversations[convId].status = status;
+  if (status==='libre') { w.conversations[convId].reviewer=null; w.conversations[convId].takenAt=null; }
+  saveState(); renderTabs(); renderWeek();
+}
+
+function changeConvTag(convId, tag) {
+  const w = S.weeks[activeWeek];
+  if (!w?.conversations[convId]) return;
+  w.conversations[convId].tag = tag;
+  saveState();
+}
+
+function deleteConv(convId) {
+  if (!confirm('¿Eliminar esta conversación del tracker?')) return;
+  delete S.weeks[activeWeek].conversations[convId];
+  saveState(); renderTabs(); renderWeek();
+}
+
+function toggleInsightCollapse(insId) {
+  if (!S.weeks[activeWeek]) return;
+  if (!S.weeks[activeWeek].collapsed) S.weeks[activeWeek].collapsed={};
+  S.weeks[activeWeek].collapsed[insId] = !S.weeks[activeWeek].collapsed[insId];
+  saveState(); renderWeek();
+}
+
+function openModal(id) {
+  document.getElementById(id).style.display='flex';
+}
+
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+
+// ── FILTERS ───────────────────────────────────────────────────────────────
+function setFilter(f,el) {
+  activeFilter=f;
+  document.querySelectorAll('.filter-chip[data-f]').forEach(c=>c.classList.toggle('active',c.dataset.f===f));
+  renderWeek();
+}
+function setCapFilter(f,el) {
+  activeCapFilter=f;
+  document.querySelectorAll('.filter-chip[data-cf]').forEach(c=>c.classList.toggle('active',c.dataset.cf===f));
+  renderWeek();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function timeAgo(iso) {
+  const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);
+  if(m<1)return'recién'; if(m<60)return`${m}m`; const h=Math.floor(m/60);
+  if(h<24)return`${h}h`; return`${Math.floor(h/24)}d`;
+}
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+['modalReviewer','modalEditCap','modalRelease'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{ if(e.target.id===id)closeModal(id); });
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+async function loadState() {
+  let r = null;
+  let dbg = 'inicio';
+  if (hasGridState()) {
+    try {
+      const raw = await window.GRID.state.get();
+      dbg = 'got:' + JSON.stringify(raw).slice(0,80);
+      // Manejar posible wrapper { state: {...} }
+      r = (raw && raw.weekDefs) ? raw : (raw && raw.state && raw.state.weekDefs) ? raw.state : raw;
+      if (!r || !r.weekDefs) {
+        dbg += ' | retry1.5s';
+        await new Promise(res => setTimeout(res, 1500));
+        const raw2 = await window.GRID.state.get();
+        r = (raw2 && raw2.weekDefs) ? raw2 : (raw2 && raw2.state && raw2.state.weekDefs) ? raw2.state : raw2;
+        dbg += ' | retry:' + JSON.stringify(raw2).slice(0,60);
+      }
+    } catch(e) { dbg = 'error:' + e.message; console.warn('[tracker] GRID.state.get error:', e); }
+  } else { dbg = 'no-GRID→localStorage'; }
+  if (!r || !r.weekDefs) {
+    try { const ls = localStorage.getItem(LS_KEY); r = ls ? JSON.parse(ls) : null; } catch(e) {}
+    dbg += r ? '|ls-ok' : '|ls-empty→default';
+  }
+  if (r && r.weekDefs && r.weekDefs.length) S = r;
+  else initDefault();
+  syncAutoWeeks();
+  applySeed();
+  renderTabs();
+  renderWeek();
+}
+
+function waitForGrid(cb, attempts = 0) {
+  if (hasGridState()) { cb(); return; }
+  if (attempts >= 50) { cb(); return; }
+  setTimeout(() => waitForGrid(cb, attempts + 1), 100);
+}
+
+waitForGrid(loadState);
+setInterval(pollState,8000);
+setInterval(()=>renderWeek(),60000);
+</script>
+</body>
+</html>
