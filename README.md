@@ -26,7 +26,7 @@ sa-conv-tracker.html          ← archivo único, sin dependencias externas
       └── Seed de convs (hardcodeado por semana en constante SEED)
 ```
 
-El tracker vive como documento HTML en **Grid** (`01KVG26GJPAXC8QZZ18CN90Q33`). El estado colaborativo (asignaciones, estados, tags) se persiste en el backend de Grid y es compartido entre todos los usuarios que abran el link.
+El tracker vive como documento HTML en **Grid** (`01KVGDCQJ1GNBCV4BVSM56YM42`). El estado colaborativo (asignaciones, estados, tags) se persiste en el backend de Grid y es compartido entre todos los usuarios que abran el link.
 
 ## Cómo agregar una nueva semana
 
@@ -51,7 +51,7 @@ El tracker vive como documento HTML en **Grid** (`01KVG26GJPAXC8QZZ18CN90Q33`). 
 
 ```bash
 curl -s -X POST "https://grid.melioffice.com/api/v1/engine/run" \
-  -F 'config={"skill_version":"3.6.3","doc_id":"01KVG26GJPAXC8QZZ18CN90Q33","file_new_version":true}' \
+  -F 'config={"skill_version":"3.6.3","doc_id":"01KVGDCQJ1GNBCV4BVSM56YM42","file_new_version":true}' \
   -F "file=@sa-conv-tracker.html"
 ```
 
@@ -59,6 +59,6 @@ curl -s -X POST "https://grid.melioffice.com/api/v1/engine/run" \
 
 | Recurso | Link |
 |---|---|
-| Tracker en Grid | https://grid.adminml.com/d/01KVG26GJPAXC8QZZ18CN90Q33/view |
+| Tracker en Grid | https://grid.adminml.com/d/01KVGDCQJ1GNBCV4BVSM56YM42/view |
 | Reporte SA (fuente) | https://grid.adminml.com/d/01KSN73K036748M6RNP4B8DDCF/view |
 | Maxwell (visor convs) | https://maxwell.adminml.com/flavors/seller-assistant/conversations |
