@@ -1,0 +1,30 @@
+syi-conv-tracker.html
+  s_6908c79cf6c798::t_554c55752a4e32 1010-1012
+  s_6908c79cf6c798::t_2f34543e485953 209
+  s_6908c79cf6c798::t_08527e8f131f41 372-381
+  s_6908c79cf6c798::t_dc16e7065186c0 283-306
+  s_6908c79cf6c798::t_ed4adac97e756a 332-337
+  s_6908c79cf6c798::t_7a7673d05ad681 385-386
+  s_6908c79cf6c798::t_ed5d7280f609f4 6
+  s_6908c79cf6c798::t_73227374f29cd1 204
+  s_6908c79cf6c798::t_96a24383f3e6b3 307-324
+  s_6908c79cf6c798::t_f2f73978ed345f 341-344
+  s_6908c79cf6c798::t_e072562c13c4e5 349-370
+  s_6908c79cf6c798::t_a2a069776b31a8 393
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.6",
+  "base_commit_sha": "66a7b6ba31a3e847b697133de503d0eb9c722a65",
+  "prompts": {},
+  "sessions": {
+    "s_6908c79cf6c798": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ac9206c0-a3c7-4708-8ecf-0a094481fd49",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Miguel Angel Olivares Gonzalez <miguel.olivares@mercadolibre.com.co>"
+    }
+  }
+}
